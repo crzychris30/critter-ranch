@@ -98,6 +98,38 @@ local pack: Types.SeasonPack = {
 	mutations = {
 		{ id = "Frosted", displayName = "Frosted", multiplier = 2.5, chance = 0.03 },
 	},
+	shop = {
+		{ id = "w_frost_egg", displayName = "Frost Egg", cost = 50, kind = "egg", value = "Frost" },
+		{
+			id = "w_owl",
+			displayName = "Snowpuff Owl",
+			cost = 80,
+			kind = "critter",
+			value = "Snowpuff Owl",
+		},
+		{
+			id = "w_cub",
+			displayName = "Cocoa Cub",
+			cost = 200,
+			kind = "critter",
+			value = "Cocoa Cub",
+		},
+		{
+			id = "w_frostfox",
+			displayName = "Frostfox",
+			cost = 900,
+			kind = "critter",
+			value = "Frostfox",
+		},
+		{ id = "w_luck", displayName = "2x Luck (15 min)", cost = 40, kind = "luck", amount = 900 },
+		{
+			id = "w_coins",
+			displayName = "Sack of 25,000 coins",
+			cost = 30,
+			kind = "coins",
+			amount = 25000,
+		},
+	},
 	quests = {
 		{ id = "w_hatch5", text = "Hatch 5 eggs", kind = "hatch", goal = 5, reward = 10 },
 		{

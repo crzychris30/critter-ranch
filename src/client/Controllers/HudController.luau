@@ -525,7 +525,44 @@ local SHOP_PRODUCTS = {
 	{ key = "SeasonEgg3", text = "3 Season Eggs" },
 }
 
-local function renderShop(_snap: Types.ProfileSnapshot)
+local function renderShop(snap: Types.ProfileSnapshot)
+	local season = ClientState.season
+	if #season.shop > 0 then
+		label(
+			row(32),
+			`{season.displayName} shop · you have {snap.seasonTokens} {season.tokenName}`,
+			UDim2.fromScale(1, 1)
+		)
+		for _, item in season.shop do
+			local r = row(48)
+			local hasIcon = item.kind == "critter"
+				and item.value ~= nil
+				and icon(
+					r,
+					AssetNames.key(item.value),
+					UDim2.fromScale(0.1, 0.9),
+					UDim2.fromScale(0.01, 0.05)
+				)
+			local x = if hasIcon then 0.12 else 0.02
+			local name =
+				label(r, item.displayName, UDim2.new(0.6 - x, 0, 0.6, 0), UDim2.fromScale(x, 0.2))
+			name.TextXAlignment = Enum.TextXAlignment.Left
+			button(r, `{item.cost} {season.tokenName}`, UDim2.new(0.35, 0, 0.7, 0), function()
+				local result = Remotes.fn("BuyShopItem"):InvokeServer(item.id)
+				if result and result.ok and result.critter then
+					HudController.reveal(result.critter, "You got...")
+				elseif result and result.ok then
+					SoundController.play("Purchase")
+					HudController.toast(`Bought {item.displayName}!`)
+				elseif result and result.reason then
+					SoundController.play("Error")
+					HudController.toast(result.reason)
+				end
+			end).Position =
+				UDim2.fromScale(0.62, 0.15)
+		end
+		label(row(32), "Robux shop", UDim2.fromScale(1, 1))
+	end
 	for _, item in SHOP_PASSES do
 		local info = (Products.Passes :: any)[item.key]
 		local r = row(48)

@@ -78,6 +78,15 @@ export type ProfileSnapshot = {
 	quests: { QuestStatus },
 }
 
+export type ShopItem = {
+	id: string,
+	displayName: string,
+	cost: number, -- season tokens
+	kind: "critter" | "egg" | "luck" | "coins",
+	value: string?, -- species for "critter", egg id for "egg"
+	amount: number?, -- seconds for "luck", coins for "coins"
+}
+
 export type QuestDef = { id: string, text: string, goal: number, kind: string, reward: number }
 
 export type QuestStatus = {
@@ -143,6 +152,7 @@ export type SeasonPack = {
 	eggs: { EggDef },
 	critters: { CritterDef },
 	mutations: { MutationDef },
+	shop: { ShopItem }, -- season token shop
 	quests: { QuestDef }, -- daily quests; kinds: hatch, collect, breed, sell, feed
 }
 

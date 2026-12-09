@@ -76,6 +76,30 @@ local pack: Types.SeasonPack = {
 	mutations = {
 		{ id = "Lovestruck", displayName = "Lovestruck", multiplier = 2.5, chance = 0.03 },
 	},
+	shop = {
+		{
+			id = "s_candy_egg",
+			displayName = "Candy Heart Egg",
+			cost = 50,
+			kind = "egg",
+			value = "Candy",
+		},
+		{
+			id = "s_lovebug",
+			displayName = "Lovebug",
+			cost = 80,
+			kind = "critter",
+			value = "Lovebug",
+		},
+		{
+			id = "s_koala",
+			displayName = "Cuddle Koala",
+			cost = 200,
+			kind = "critter",
+			value = "Cuddle Koala",
+		},
+		{ id = "s_luck", displayName = "2x Luck (15 min)", cost = 40, kind = "luck", amount = 900 },
+	},
 	quests = {
 		{ id = "s_breed2", text = "Breed 2 critters", kind = "breed", goal = 2, reward = 15 },
 		{ id = "s_hatch5", text = "Hatch 5 eggs", kind = "hatch", goal = 5, reward = 10 },
