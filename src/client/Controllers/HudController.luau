@@ -22,7 +22,7 @@ local ClientState = require(script.Parent.Parent.ClientState)
 
 local HudController = {}
 
-type Tab = "Eggs" | "Critters" | "Quests" | "Ranch" | "Shop"
+type Tab = "Eggs" | "Critters" | "Quests" | "Ranch" | "Ranches" | "Shop"
 
 local player = Players.LocalPlayer
 local gui: ScreenGui
@@ -437,6 +437,79 @@ local function renderRanch(snap: Types.ProfileSnapshot)
 		UDim2.fromScale(0.53, 0.15)
 end
 
+local boardsCache: any = nil
+local boardsFetchedAt = 0
+
+local function renderRanches(_snap: Types.ProfileSnapshot)
+	button(row(44), "Go to my ranch", UDim2.fromScale(1, 1), function()
+		Remotes.fn("VisitRanch"):InvokeServer(0)
+	end)
+	local others = 0
+	for _, other in Players:GetPlayers() do
+		if other ~= player then
+			others += 1
+			local r = row(48)
+			local name = label(
+				r,
+				`{other.DisplayName}'s ranch`,
+				UDim2.new(0.5, 0, 0.6, 0),
+				UDim2.fromScale(0.02, 0.2)
+			)
+			name.TextXAlignment = Enum.TextXAlignment.Left
+			button(r, "Visit", UDim2.new(0.2, 0, 0.7, 0), function()
+				Remotes.fn("VisitRanch"):InvokeServer(other.UserId)
+			end).Position =
+				UDim2.fromScale(0.54, 0.15)
+			button(r, "♥ Like", UDim2.new(0.22, 0, 0.7, 0), function()
+				local ok = Remotes.fn("LikeRanch"):InvokeServer(other.UserId)
+				HudController.toast(
+					if ok
+						then `You liked {other.DisplayName}'s ranch!`
+						else "You already liked this ranch today."
+				)
+			end).Position =
+				UDim2.fromScale(0.76, 0.15)
+		end
+	end
+	if others == 0 then
+		label(row(36), "No other ranchers in this server yet.", UDim2.fromScale(1, 1))
+	end
+
+	-- Leaderboards refresh at most once a minute from the server.
+	if os.clock() - boardsFetchedAt > 60 or not boardsCache then
+		boardsFetchedAt = os.clock()
+		task.spawn(function()
+			boardsCache = Remotes.fn("GetLeaderboards"):InvokeServer()
+			if currentTab == "Ranches" then
+				renderTab("Ranches")
+			end
+		end)
+	end
+	for _, board in
+		{
+			{ key = "coins", title = "Top ranchers (coins earned)" },
+			{ key = "likes", title = "Most liked ranches" },
+		}
+	do
+		label(row(32), board.title, UDim2.fromScale(1, 1))
+		local entries = boardsCache and boardsCache[board.key] or {}
+		if #entries == 0 then
+			label(row(28), "Loading...", UDim2.fromScale(1, 1))
+		end
+		for _, e in entries do
+			local r = row(28)
+			local l = label(
+				r,
+				`{e.rank}. {e.name}`,
+				UDim2.fromScale(0.65, 0.9),
+				UDim2.fromScale(0.03, 0.05)
+			)
+			l.TextXAlignment = Enum.TextXAlignment.Left
+			label(r, fmt(e.value), UDim2.fromScale(0.3, 0.9), UDim2.fromScale(0.67, 0.05))
+		end
+	end
+end
+
 local SHOP_PASSES = {
 	{ key = "DoubleCoins", text = "2x Coins" },
 	{ key = "ExtraPens", text = "+2 Pens" },
@@ -491,6 +564,8 @@ renderTab = function(tab: Tab)
 		renderQuests(snap)
 	elseif tab == "Ranch" then
 		renderRanch(snap)
+	elseif tab == "Ranches" then
+		renderRanches(snap)
 	else
 		renderShop(snap)
 	end
@@ -538,13 +613,13 @@ function HudController.init()
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0.02, 0)
 	layout.Parent = side
-	collectButton = button(side, "Collect 0", UDim2.fromScale(1, 0.13), function()
+	collectButton = button(side, "Collect 0", UDim2.fromScale(1, 0.115), function()
 		if Remotes.fn("Collect"):InvokeServer() then
 			SoundController.play("Collect")
 		end
 	end)
-	for _, tab: Tab in { "Eggs", "Critters", "Quests", "Ranch", "Shop" } :: { Tab } do
-		button(side, tab, UDim2.fromScale(1, 0.13), function()
+	for _, tab: Tab in { "Eggs", "Critters", "Quests", "Ranch", "Ranches", "Shop" } :: { Tab } do
+		button(side, tab, UDim2.fromScale(1, 0.115), function()
 			if panel.Visible and currentTab == tab then
 				panel.Visible = false
 				currentTab = nil
@@ -641,7 +716,7 @@ function HudController.start()
 	-- rebuilding it on every coin tick.
 	while true do
 		task.wait(2)
-		if panel.Visible and currentTab and currentTab ~= "Shop" then
+		if panel.Visible and currentTab and currentTab ~= "Shop" and currentTab ~= "Ranches" then
 			renderTab(currentTab)
 		end
 	end

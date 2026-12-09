@@ -84,6 +84,11 @@ terminal. Publish from Studio as usual when you want to update the live game.
 6. In the **Eggs** tab, **Odds** shows the exact chances for every egg.
    Roblox requires odds to be shown for anything bought with Robux.
 
+7. Open **Ranches** to visit or like other players' ranches and see the
+   top 10 leaderboards. To test with two players in Studio, use
+   **Test > Clients and Servers**, pick 2 players, and press **Start**.
+   Leaderboards fill in within 5 minutes and need API access turned on.
+
 ### Studio test buttons
 
 When you press Play in Studio, a grey **DEV (Studio)** column appears on the

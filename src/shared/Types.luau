@@ -53,6 +53,7 @@ export type PlayerProfile = {
 	lastDailyClaim: number,
 	processedReceipts: { string }, -- last 200 purchase ids already granted
 	likesReceived: number,
+	likesGiven: { [string]: number }, -- target userId -> day number liked (pruned daily)
 	tutorialStep: number,
 	questDay: number, -- day number (os.time() // 86400) the quest progress belongs to
 	questProgress: { [string]: number },

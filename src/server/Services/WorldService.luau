@@ -187,6 +187,15 @@ local function spawnAtPlot(player: Player, character: Model)
 	end
 end
 
+-- CFrame in front of a player's ranch sign, or nil if they have no plot.
+function WorldService.plotSpawn(player: Player): CFrame?
+	local i = plotOf[player]
+	if not i then
+		return nil
+	end
+	return CFrame.new(plotOrigin(i) + Vector3.new(0, 5, PLOT_SIZE / 2 - 8))
+end
+
 function WorldService.init()
 	plotsFolder = Instance.new("Folder")
 	plotsFolder.Name = "Plots"

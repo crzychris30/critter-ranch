@@ -17,6 +17,9 @@ local FUNCTIONS = {
 	"GetState", -- () -> ProfileSnapshot, seasonId
 	"ClaimQuest", -- (questId: string)
 	"SetTutorialStep", -- (step: number)
+	"VisitRanch", -- (userId: number) teleports you to that ranch; 0 = home
+	"LikeRanch", -- (userId: number) once per ranch per day
+	"GetLeaderboards", -- () -> { coins: {Entry}, likes: {Entry} }
 	"DevCommand", -- (command: string) Studio only; refused on live servers
 }
 
