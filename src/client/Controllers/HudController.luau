@@ -13,11 +13,16 @@ local Catalog = require(Shared.Catalog)
 local Economy = require(Shared.Config.Economy)
 local Products = require(Shared.Config.Products)
 local Income = require(Shared.Util.Income)
+local Odds = require(Shared.Util.Odds)
+local AssetNames = require(Shared.Util.AssetNames)
+local Icons = require(Shared.Config.Icons)
+local RunService = game:GetService("RunService")
+local SoundController = require(script.Parent.SoundController)
 local ClientState = require(script.Parent.Parent.ClientState)
 
 local HudController = {}
 
-type Tab = "Eggs" | "Critters" | "Ranch" | "Shop"
+type Tab = "Eggs" | "Critters" | "Quests" | "Ranch" | "Shop"
 
 local player = Players.LocalPlayer
 local gui: ScreenGui
@@ -31,6 +36,8 @@ local list: ScrollingFrame
 local toastHolder: Frame
 local currentTab: Tab? = nil
 local breedPick: { string } = {}
+local oddsOpen: { [string]: boolean } = {}
+local revealFrame: Frame
 local accentThings: { GuiObject } = {}
 local trackAccent = true -- only the persistent buttons built in init() are tracked
 
@@ -87,11 +94,74 @@ local function button(parent: Instance, text: string, size: UDim2, onClick: () -
 	b.BackgroundColor3 = ClientState.season.uiAccent
 	corner(b, 10)
 	b.Parent = parent
-	b.Activated:Connect(onClick)
+	b.Activated:Connect(function()
+		SoundController.play("Click")
+		onClick()
+	end)
 	if trackAccent then
 		table.insert(accentThings, b)
 	end
 	return b
+end
+
+-- Adds an icon if one is set in Config/Icons for this key; returns true if it did.
+local function icon(parent: Instance, key: string, size: UDim2, pos: UDim2): boolean
+	local id = Icons[key]
+	if not id then
+		return false
+	end
+	local img = Instance.new("ImageLabel")
+	img.BackgroundTransparency = 1
+	img.Image = id
+	img.Size = size
+	img.Position = pos
+	img.ScaleType = Enum.ScaleType.Fit
+	img.Parent = parent
+	return true
+end
+
+-- Big center pop-up when a critter hatches or is born.
+function HudController.reveal(c: Types.CritterInstance, headline: string)
+	for _, child in revealFrame:GetChildren() do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
+	end
+	local tier = Catalog.RARITY_ORDER[c.rarity] or 1
+	SoundController.play(
+		if tier >= 5 then "HatchMythic" elseif tier >= 3 then "HatchRare" else "Hatch"
+	)
+	local hasIcon = icon(
+		revealFrame,
+		AssetNames.key(c.species),
+		UDim2.fromScale(0.5, 0.5),
+		UDim2.fromScale(0.25, 0.12)
+	)
+	label(revealFrame, headline, UDim2.fromScale(0.9, 0.12), UDim2.fromScale(0.05, 0.02))
+	local name = label(
+		revealFrame,
+		c.species,
+		UDim2.fromScale(0.9, if hasIcon then 0.14 else 0.25),
+		UDim2.fromScale(0.05, if hasIcon then 0.64 else 0.3)
+	)
+	name.TextColor3 = RARITY_COLORS[c.rarity] or Color3.new(1, 1, 1)
+	local muts = if #c.mutations > 0 then " ✦ " .. table.concat(c.mutations, ", ") else ""
+	label(
+		revealFrame,
+		c.rarity .. muts,
+		UDim2.fromScale(0.9, 0.1),
+		UDim2.fromScale(0.05, if hasIcon then 0.8 else 0.6)
+	)
+	revealFrame.Size = UDim2.fromScale(0.05, 0.05)
+	revealFrame.Visible = true
+	TweenService:Create(
+		revealFrame,
+		TweenInfo.new(0.35, Enum.EasingStyle.Back),
+		{ Size = UDim2.fromScale(0.3, 0.4) }
+	):Play()
+	task.delay(2.6, function()
+		revealFrame.Visible = false
+	end)
 end
 
 function HudController.toast(text: string)
@@ -152,26 +222,93 @@ local renderTab: (Tab) -> ()
 local function renderEggs(snap: Types.ProfileSnapshot)
 	for _, egg in Catalog.eggsFor(ClientState.season) do
 		local r = row(56)
-		label(r, egg.displayName, UDim2.new(0.45, 0, 0.6, 0), UDim2.fromScale(0.02, 0.2))
+		local hasIcon = icon(
+			r,
+			AssetNames.key(egg.displayName),
+			UDim2.fromScale(0.1, 0.9),
+			UDim2.fromScale(0.01, 0.05)
+		)
+		local x = if hasIcon then 0.12 else 0.02
+		local title =
+			label(r, egg.displayName, UDim2.new(0.42 - x, 0, 0.6, 0), UDim2.fromScale(x, 0.2))
+		title.TextXAlignment = Enum.TextXAlignment.Left
 		local cost = if egg.productKey
 			then "Robux"
 			elseif
 				egg.tokenCost and snap.seasonTokens >= egg.tokenCost
 			then `{egg.tokenCost} {ClientState.season.tokenName}`
 			else `{fmt(egg.coinCost or 0)} coins`
-		label(r, cost, UDim2.new(0.25, 0, 0.5, 0), UDim2.fromScale(0.47, 0.25))
-		button(r, "Hatch", UDim2.new(0.22, 0, 0.7, 0), function()
+		label(r, cost, UDim2.new(0.2, 0, 0.5, 0), UDim2.fromScale(0.42, 0.25))
+		button(
+			r,
+			if oddsOpen[egg.id] then "Hide" else "Odds",
+			UDim2.new(0.13, 0, 0.7, 0),
+			function()
+				oddsOpen[egg.id] = not oddsOpen[egg.id]
+				renderTab("Eggs")
+			end
+		).Position =
+			UDim2.fromScale(0.63, 0.15)
+		button(r, "Hatch", UDim2.new(0.2, 0, 0.7, 0), function()
 			local result = Remotes.fn("HatchEgg"):InvokeServer(egg.id)
 			if result and result.ok and result.critter then
-				local c = result.critter :: Types.CritterInstance
-				HudController.toast(`You hatched a {c.rarity} {c.species}!`)
+				HudController.reveal(result.critter, "You hatched...")
 			elseif result and result.reason then
+				SoundController.play("Error")
 				HudController.toast(result.reason)
 			end
 		end).Position =
-			UDim2.fromScale(0.76, 0.15)
+			UDim2.fromScale(0.78, 0.15)
+		if oddsOpen[egg.id] then
+			local lines = Odds.lines(egg, 1)
+			local oddsRow = row(24 * #lines + 8)
+			for i, line in lines do
+				local l = label(
+					oddsRow,
+					`{line.species} ({line.rarity}): {Odds.format(line.percent)}`,
+					UDim2.new(0.9, 0, 0, 20),
+					UDim2.new(0.05, 0, 0, 4 + (i - 1) * 24)
+				)
+				l.TextXAlignment = Enum.TextXAlignment.Left
+				l.TextColor3 = RARITY_COLORS[line.rarity] or Color3.new(1, 1, 1)
+			end
+		end
 	end
-	label(row(28), "Odds are shown in each egg's info (coming soon).", UDim2.fromScale(1, 1))
+	label(row(28), "Luck boosts raise the odds of Rare and better.", UDim2.fromScale(1, 1))
+end
+
+local function renderQuests(snap: Types.ProfileSnapshot)
+	if #snap.quests == 0 then
+		label(row(40), "No quests right now.", UDim2.fromScale(1, 1))
+		return
+	end
+	label(row(28), "New quests every day", UDim2.fromScale(1, 1))
+	for _, q in snap.quests do
+		local r = row(52)
+		local title = label(r, q.text, UDim2.new(0.6, 0, 0.5, 0), UDim2.fromScale(0.02, 0.05))
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		local reward = if q.rewardIsTokens
+			then `{q.reward} {ClientState.season.tokenName}`
+			else `{fmt(q.reward)} coins`
+		local info = label(
+			r,
+			`{fmt(q.progress)} / {fmt(q.goal)} · reward {reward}`,
+			UDim2.new(0.6, 0, 0.38, 0),
+			UDim2.fromScale(0.02, 0.58)
+		)
+		info.TextXAlignment = Enum.TextXAlignment.Left
+		if q.claimed then
+			label(r, "Done ✓", UDim2.new(0.3, 0, 0.6, 0), UDim2.fromScale(0.66, 0.2))
+		elseif q.progress >= q.goal then
+			button(r, "Claim", UDim2.new(0.3, 0, 0.7, 0), function()
+				if Remotes.fn("ClaimQuest"):InvokeServer(q.id) then
+					SoundController.play("QuestDone")
+					HudController.toast(`Quest done! +{reward}`)
+				end
+			end).Position =
+				UDim2.fromScale(0.66, 0.15)
+		end
+	end
 end
 
 local function renderCritters(snap: Types.ProfileSnapshot)
@@ -196,10 +333,8 @@ local function renderCritters(snap: Types.ProfileSnapshot)
 			button(r, "Claim", UDim2.new(0.3, 0, 0.7, 0), function()
 				local baby = Remotes.fn("ClaimBreeding"):InvokeServer(i)
 				if baby then
-					local muts = if #baby.mutations > 0
-						then " (" .. table.concat(baby.mutations, ", ") .. ")"
-						else ""
-					HudController.toast(`A baby {baby.species} was born{muts}!`)
+					SoundController.play("BreedDone")
+					HudController.reveal(baby, "A baby was born!")
 				end
 			end).Position =
 				UDim2.fromScale(0.68, 0.15)
@@ -352,6 +487,8 @@ renderTab = function(tab: Tab)
 		renderEggs(snap)
 	elseif tab == "Critters" then
 		renderCritters(snap)
+	elseif tab == "Quests" then
+		renderQuests(snap)
 	elseif tab == "Ranch" then
 		renderRanch(snap)
 	else
@@ -401,11 +538,13 @@ function HudController.init()
 	local layout = Instance.new("UIListLayout")
 	layout.Padding = UDim.new(0.02, 0)
 	layout.Parent = side
-	collectButton = button(side, "Collect 0", UDim2.fromScale(1, 0.15), function()
-		Remotes.fn("Collect"):InvokeServer()
+	collectButton = button(side, "Collect 0", UDim2.fromScale(1, 0.13), function()
+		if Remotes.fn("Collect"):InvokeServer() then
+			SoundController.play("Collect")
+		end
 	end)
-	for _, tab: Tab in { "Eggs", "Critters", "Ranch", "Shop" } :: { Tab } do
-		button(side, tab, UDim2.fromScale(1, 0.15), function()
+	for _, tab: Tab in { "Eggs", "Critters", "Quests", "Ranch", "Shop" } :: { Tab } do
+		button(side, tab, UDim2.fromScale(1, 0.13), function()
 			if panel.Visible and currentTab == tab then
 				panel.Visible = false
 				currentTab = nil
@@ -448,6 +587,39 @@ function HudController.init()
 	toastLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	toastLayout.Padding = UDim.new(0, 4)
 	toastLayout.Parent = toastHolder
+
+	revealFrame = Instance.new("Frame")
+	revealFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	revealFrame.Position = UDim2.fromScale(0.5, 0.45)
+	revealFrame.Size = UDim2.fromScale(0.3, 0.4)
+	revealFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 45)
+	revealFrame.BackgroundTransparency = 0.1
+	revealFrame.Visible = false
+	revealFrame.ZIndex = 5
+	corner(revealFrame, 16)
+	local ratio = Instance.new("UIAspectRatioConstraint")
+	ratio.AspectRatio = 1
+	ratio.Parent = revealFrame
+	revealFrame.Parent = gui
+
+	-- Studio-only test buttons (the server refuses these on live servers too).
+	if RunService:IsStudio() then
+		local dev = Instance.new("Frame")
+		dev.Size = UDim2.fromScale(0.1, 0.45)
+		dev.Position = UDim2.fromScale(0.89, 0.25)
+		dev.BackgroundTransparency = 1
+		dev.Parent = gui
+		local devLayout = Instance.new("UIListLayout")
+		devLayout.Padding = UDim.new(0.01, 0)
+		devLayout.Parent = dev
+		label(dev, "DEV (Studio)", UDim2.fromScale(1, 0.1))
+		for _, cmd in { "coins", "tokens", "breed", "quests", "offline", "tutorial", "wipe" } do
+			local b = button(dev, cmd, UDim2.fromScale(1, 0.11), function()
+				HudController.toast(Remotes.fn("DevCommand"):InvokeServer(cmd))
+			end)
+			b.BackgroundColor3 = Color3.fromRGB(90, 90, 90)
+		end
+	end
 
 	trackAccent = false
 	gui.Parent = player:WaitForChild("PlayerGui")

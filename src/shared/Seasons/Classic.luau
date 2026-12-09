@@ -26,7 +26,18 @@ local pack: Types.SeasonPack = {
 	eggs = {},
 	critters = {},
 	mutations = {},
-	quests = {},
+	-- Classic quests pay coins (reward x 100) because Classic has no tokens.
+	quests = {
+		{ id = "c_hatch5", text = "Hatch 5 eggs", kind = "hatch", goal = 5, reward = 5 },
+		{
+			id = "c_collect",
+			text = "Collect 2,000 coins",
+			kind = "collect",
+			goal = 2000,
+			reward = 5,
+		},
+		{ id = "c_feed", text = "Feed your critters", kind = "feed", goal = 1, reward = 3 },
+	},
 }
 
 return pack

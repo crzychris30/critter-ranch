@@ -12,6 +12,7 @@ local PassService = require(script.Parent.PassService)
 local StateService = require(script.Parent.StateService)
 local MonetizationService = require(script.Parent.MonetizationService)
 local RateLimiter = require(script.Parent.Parent.Util.RateLimiter)
+local QuestService = require(script.Parent.QuestService)
 
 local EconomyService = {}
 
@@ -69,6 +70,7 @@ function EconomyService.init()
 		local amount = math.floor(profile.unbanked)
 		profile.unbanked -= amount
 		profile.coins += amount
+		QuestService.progress(player, "collect", amount)
 		StateService.markDirty(player)
 		return true
 	end
@@ -145,6 +147,7 @@ function EconomyService.start()
 					if earned > 0 then
 						if PassService.has(player, "AutoCollect") then
 							profile.coins += earned
+							QuestService.progress(player, "collect", earned)
 						else
 							profile.unbanked += earned
 						end

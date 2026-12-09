@@ -15,6 +15,9 @@ local FUNCTIONS = {
 	"ClaimBreeding", -- (slotIndex: number)
 	"ClaimDaily", -- ()
 	"GetState", -- () -> ProfileSnapshot, seasonId
+	"ClaimQuest", -- (questId: string)
+	"SetTutorialStep", -- (step: number)
+	"DevCommand", -- (command: string) Studio only; refused on live servers
 }
 
 local EVENTS = {

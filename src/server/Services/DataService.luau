@@ -51,6 +51,10 @@ local function newProfile(): Types.PlayerProfile
 		lastDailyClaim = 0,
 		processedReceipts = {},
 		likesReceived = 0,
+		tutorialStep = 0,
+		questDay = 0,
+		questProgress = {},
+		questClaimed = {},
 	}
 end
 

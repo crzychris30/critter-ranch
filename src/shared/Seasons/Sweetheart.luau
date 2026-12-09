@@ -79,7 +79,7 @@ local pack: Types.SeasonPack = {
 	quests = {
 		{ id = "s_breed2", text = "Breed 2 critters", kind = "breed", goal = 2, reward = 15 },
 		{ id = "s_hatch5", text = "Hatch 5 eggs", kind = "hatch", goal = 5, reward = 10 },
-		{ id = "s_like3", text = "Like 3 ranches", kind = "like", goal = 3, reward = 10 },
+		{ id = "s_feed2", text = "Feed your critters twice", kind = "feed", goal = 2, reward = 10 },
 	},
 }
 

@@ -6,6 +6,7 @@ local Economy = require(Shared.Config.Economy)
 local Remotes = require(Shared.Remotes)
 local Catalog = require(Shared.Catalog)
 local WeightedRandom = require(Shared.Util.WeightedRandom)
+local Odds = require(Shared.Util.Odds)
 local Breeding = require(Shared.Util.Breeding)
 local DataService = require(script.Parent.DataService)
 local PassService = require(script.Parent.PassService)
@@ -14,6 +15,7 @@ local StateService = require(script.Parent.StateService)
 local EconomyService = require(script.Parent.EconomyService)
 local RanchService = require(script.Parent.RanchService)
 local MonetizationService = require(script.Parent.MonetizationService)
+local QuestService = require(script.Parent.QuestService)
 local RateLimiter = require(script.Parent.Parent.Util.RateLimiter)
 local Validate = require(script.Parent.Parent.Util.Validate)
 
@@ -28,7 +30,7 @@ export type HatchResult = {
 
 local rng = Random.new()
 local limiter = RateLimiter.new(3, 6)
-local EPIC_PLUS = 4
+local EPIC_PLUS = Odds.EPIC_PLUS
 
 local function countCritters(profile: Types.PlayerProfile): number
 	local n = 0
@@ -49,26 +51,12 @@ local function luckMultiplier(player: Player, profile: Types.PlayerProfile): num
 	return mult
 end
 
--- Pure-ish roll: luck boosts Rare and above; pity forces Epic or better.
 local function roll(egg: Types.EggDef, luck: number, forceEpicPlus: boolean): string?
 	local entries = {}
-	for _, d in egg.drops do
-		local def = Catalog.critter(d.species)
-		local tier = def and Catalog.RARITY_ORDER[def.rarity] or 1
-		local weight = d.weight
-		if tier >= 3 then
-			weight *= luck
-		end
-		if forceEpicPlus and tier < EPIC_PLUS then
-			weight = 0
-		end
-		table.insert(entries, { value = d.species, weight = weight })
+	for _, line in Odds.lines(egg, luck, forceEpicPlus) do
+		table.insert(entries, { value = line.species, weight = line.weight })
 	end
-	local picked = WeightedRandom.pick(entries, rng)
-	if not picked and forceEpicPlus then
-		return roll(egg, luck, false) -- egg has no Epic+ drops
-	end
-	return picked
+	return WeightedRandom.pick(entries, rng)
 end
 
 -- Creates the critter, adds it to the profile and places it if there is room.
@@ -102,6 +90,7 @@ function EggService.hatch(
 		SeasonService.addTokens(profile, 1)
 	end
 	RanchService.autoPlace(profile, critter.id)
+	QuestService.progress(player, "hatch", 1)
 	RanchService.fireChanged(player)
 	StateService.markDirty(player)
 	return critter

@@ -11,6 +11,7 @@ local StateService = require(script.Parent.StateService)
 local EconomyService = require(script.Parent.EconomyService)
 local RateLimiter = require(script.Parent.Parent.Util.RateLimiter)
 local Validate = require(script.Parent.Parent.Util.Validate)
+local QuestService = require(script.Parent.QuestService)
 
 local RanchService = {}
 
@@ -147,6 +148,7 @@ function RanchService.init()
 		end
 		profile.critters[id] = nil
 		EconomyService.addCoins(player, profile, Income.sellValue(critter))
+		QuestService.progress(player, "sell", 1)
 		RanchService.fireChanged(player)
 		return true
 	end
@@ -185,6 +187,7 @@ function RanchService.init()
 			return false
 		end
 		profile.feedUntil = math.max(profile.feedUntil, now) + Economy.FEED_DURATION
+		QuestService.progress(player, "feed", 1)
 		StateService.markDirty(player)
 		return true
 	end

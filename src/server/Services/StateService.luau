@@ -13,6 +13,13 @@ local Passes = require(script.Parent.PassService)
 local StateService = {}
 
 local dirty: { [Player]: boolean } = {}
+local questProvider: ((Types.PlayerProfile) -> { Types.QuestStatus })? = nil
+
+-- QuestService registers itself here (it depends on StateService, so StateService
+-- cannot require it directly).
+function StateService.setQuestProvider(fn: (Types.PlayerProfile) -> { Types.QuestStatus })
+	questProvider = fn
+end
 
 function StateService.snapshot(player: Player, profile: Types.PlayerProfile): Types.ProfileSnapshot
 	return {
@@ -31,6 +38,8 @@ function StateService.snapshot(player: Player, profile: Types.PlayerProfile): Ty
 		}),
 		feedUntil = profile.feedUntil,
 		luckUntil = profile.luckUntil,
+		tutorialStep = profile.tutorialStep,
+		quests = if questProvider then questProvider(profile) else {},
 	}
 end
 

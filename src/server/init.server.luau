@@ -10,11 +10,14 @@ local ORDER = {
 	"SeasonService",
 	"StateService",
 	"MonetizationService",
+	"QuestService",
 	"EconomyService",
 	"RanchService",
 	"EggService",
 	"BreedingService",
 	"WorldService",
+	"TutorialService",
+	"DevService",
 }
 
 local loaded = {}

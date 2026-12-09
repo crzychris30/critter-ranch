@@ -3,7 +3,8 @@
 local ClientState = require(script.ClientState)
 local Controllers = script.Controllers
 
-local ORDER = { "SeasonVisualsController", "HudController" }
+local ORDER =
+	{ "SoundController", "SeasonVisualsController", "HudController", "TutorialController" }
 
 local loaded = { ClientState = ClientState }
 for _, name in ORDER do

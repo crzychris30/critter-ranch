@@ -53,6 +53,10 @@ export type PlayerProfile = {
 	lastDailyClaim: number,
 	processedReceipts: { string }, -- last 200 purchase ids already granted
 	likesReceived: number,
+	tutorialStep: number,
+	questDay: number, -- day number (os.time() // 86400) the quest progress belongs to
+	questProgress: { [string]: number },
+	questClaimed: { [string]: boolean },
 }
 
 -- What the client is allowed to see about its own profile.
@@ -69,6 +73,20 @@ export type ProfileSnapshot = {
 	incomePerSecond: number,
 	feedUntil: number,
 	luckUntil: number,
+	tutorialStep: number,
+	quests: { QuestStatus },
+}
+
+export type QuestDef = { id: string, text: string, goal: number, kind: string, reward: number }
+
+export type QuestStatus = {
+	id: string,
+	text: string,
+	goal: number,
+	progress: number,
+	claimed: boolean,
+	reward: number,
+	rewardIsTokens: boolean,
 }
 
 export type EggDef = {
@@ -124,7 +142,7 @@ export type SeasonPack = {
 	eggs: { EggDef },
 	critters: { CritterDef },
 	mutations: { MutationDef },
-	quests: { { id: string, text: string, goal: number, kind: string, reward: number } },
+	quests: { QuestDef }, -- daily quests; kinds: hatch, collect, breed, sell, feed
 }
 
 return {}

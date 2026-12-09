@@ -15,6 +15,7 @@ local StateService = require(script.Parent.StateService)
 local EconomyService = require(script.Parent.EconomyService)
 local RanchService = require(script.Parent.RanchService)
 local MonetizationService = require(script.Parent.MonetizationService)
+local QuestService = require(script.Parent.QuestService)
 local RateLimiter = require(script.Parent.Parent.Util.RateLimiter)
 local Validate = require(script.Parent.Parent.Util.Validate)
 
@@ -132,6 +133,9 @@ function BreedingService.init()
 			return nil
 		end
 		local baby = finish(player, profile, index)
+		if baby then
+			QuestService.progress(player, "breed", 1)
+		end
 		StateService.markDirty(player)
 		return baby
 	end

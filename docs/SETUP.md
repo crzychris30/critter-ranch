@@ -79,6 +79,26 @@ terminal. Publish from Studio as usual when you want to update the live game.
 4. Open **Ranch** to buy pens, feed critters (+50% for 30 minutes) and claim
    the daily reward.
 
+5. Open **Quests** to see today's three quests. Finished ones have a
+   **Claim** button.
+6. In the **Eggs** tab, **Odds** shows the exact chances for every egg.
+   Roblox requires odds to be shown for anything bought with Robux.
+
+### Studio test buttons
+
+When you press Play in Studio, a grey **DEV (Studio)** column appears on the
+right. These buttons do nothing on the live game.
+
+| Button | What it does |
+| --- | --- |
+| coins | +1,000,000 coins |
+| tokens | +500 season tokens |
+| breed | finishes all breeding timers |
+| quests | completes today's quests |
+| offline | pays what 3 hours offline would pay |
+| tutorial | restarts the new-player tutorial |
+| wipe | removes all your critters |
+
 Useful Output window messages start with `[CritterRanch]`, `[DataService]` or
 `[SeasonService]`.
 
@@ -107,6 +127,17 @@ The shop shows "Not for sale yet" until real ids are filled in.
 - To use real critter models instead of colored balls, put a folder
   `CritterModels` in ServerStorage with one Model per species, named with its
   asset key (for example `snowpuff_owl`). See [ASSETS.md](ASSETS.md).
+
+## 9. Adding icons and sounds (no code needed)
+
+- **Icons:** upload a picture named like `snowpuff_owl_icon_v001.png` in
+  Studio (**View > Asset Manager > Import**), right-click it, choose
+  **Copy Asset ID**, and add a line to `src/shared/Config/Icons.luau`:
+  `snowpuff_owl = "rbxassetid://123456789",`. The icon then shows in the egg
+  shop and the hatch pop-up. Egg icons use the egg's key, such as `frost_egg`.
+- **Sounds:** paste a sound id into `src/shared/Config/Sounds.luau` next to
+  the event it belongs to (Hatch, Collect, QuestDone and so on). Use only
+  sounds you own or that are free to use.
 
 ## If something goes wrong
 
