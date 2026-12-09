@@ -1,7 +1,8 @@
 --!strict
 -- Builds each player's ranch plot in the world with placeholder parts:
 -- a grass base, fenced pens, and a colored blob per critter. Replace the
--- placeholders with real models later (ServerStorage/CritterModels/<species>).
+-- placeholders with real models later (ServerStorage/CritterModels/<asset_key>,
+-- e.g. snowpuff_owl; see docs/ASSETS.md).
 local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
@@ -9,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Types = require(Shared.Types)
 local Catalog = require(Shared.Catalog)
+local AssetNames = require(Shared.Util.AssetNames)
 local DataService = require(script.Parent.DataService)
 local RanchService = require(script.Parent.RanchService)
 
@@ -54,7 +56,9 @@ end
 local function critterModel(c: Types.CritterInstance): Instance
 	local def = Catalog.critter(c.species)
 	local custom = ServerStorage:FindFirstChild("CritterModels")
-	local template = custom and custom:FindFirstChild(c.species)
+	-- Models are named by asset key (snowpuff_owl); the display name also works.
+	local template = custom
+		and (custom:FindFirstChild(AssetNames.key(c.species)) or custom:FindFirstChild(c.species))
 	if template and template:IsA("Model") then
 		return template:Clone()
 	end

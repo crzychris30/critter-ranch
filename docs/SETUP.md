@@ -105,8 +105,8 @@ The shop shows "Not for sale yet" until real ids are filled in.
   **ServerStorage**, and inside it a folder named `Winter` with your snowmen,
   lights and trees. The game copies it into the world while Winter is active.
 - To use real critter models instead of colored balls, put a folder
-  `CritterModels` in ServerStorage with one Model per species, named exactly
-  like the species (for example `Frostfox`).
+  `CritterModels` in ServerStorage with one Model per species, named with its
+  asset key (for example `snowpuff_owl`). See [ASSETS.md](ASSETS.md).
 
 ## If something goes wrong
 
