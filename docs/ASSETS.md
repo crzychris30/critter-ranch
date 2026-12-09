@@ -27,6 +27,7 @@ snowpuff_owl_metadata.json
 - **kind** is one of: concept, turnaround, icon, model, texture, idle, walk.
 - **v###** starts at v001 and goes up by one for each new version. Never
   overwrite an old version.
+- Models are built with the scripts in `tools/blender/` (run with Blender or the `bpy` Python package) and exported as FBX with their palette texture.
 - In Studio, a finished critter Model goes in **ServerStorage > CritterModels**,
   named with just the asset key (for example `snowpuff_owl`).
 

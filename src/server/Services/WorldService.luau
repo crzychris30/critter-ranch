@@ -20,6 +20,7 @@ local PLOT_COUNT = 8
 local PLOT_SIZE = 90
 local PLOT_GAP = 20
 local PEN_SIZE = 24
+local MODEL_HEIGHT = 3.5 -- studs, for imported critter models
 
 local plotsFolder: Folder
 local plotOwner: { [number]: Player } = {}
@@ -60,7 +61,26 @@ local function critterModel(c: Types.CritterInstance): Instance
 	local template = custom
 		and (custom:FindFirstChild(AssetNames.key(c.species)) or custom:FindFirstChild(c.species))
 	if template and template:IsA("Model") then
-		return template:Clone()
+		local model = template:Clone()
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanCollide = false
+			end
+		end
+		-- Imported models come in at different sizes; scale each to a set height.
+		local _, extents = model:GetBoundingBox()
+		if extents.Y > 0 then
+			model:ScaleTo(model:GetScale() * MODEL_HEIGHT / extents.Y)
+		end
+		return model
+	end
+	if template and template:IsA("MeshPart") then
+		local part = template:Clone()
+		part.Anchored = true
+		part.CanCollide = false
+		part.Size *= MODEL_HEIGHT / math.max(part.Size.Y, 0.01)
+		return part
 	end
 	local size = if c.genes.size == "Large" then 3.2 elseif c.genes.size == "Small" then 2 else 2.6
 	local body = part({

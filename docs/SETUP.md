@@ -152,3 +152,13 @@ The shop shows "Not for sale yet" until real ids are filled in.
 | Rojo plugin can't connect | Make sure `rojo serve` is still running and you clicked Connect in the same place |
 | Output says "progress will NOT save" | Turn on Enable Studio Access to API Services (step 4.3) |
 | Shop says "Not for sale yet" | Fill in the ids in `Products.luau` (step 7) |
+
+## 10. Importing a critter model
+
+1. In Studio, **File > Import 3D** (or Home > Import 3D) and pick, for example,
+   `snowpuff_owl_model_v001.fbx`. Keep the default options and click Import.
+2. The model lands in Workspace. Rename it to its asset key (`snowpuff_owl`).
+3. Create a folder named **CritterModels** in **ServerStorage** and drag the
+   model into it.
+4. Press Play. Every Snowpuff Owl in a pen now uses the model; the game scales
+   it to about 3.5 studs tall automatically.
