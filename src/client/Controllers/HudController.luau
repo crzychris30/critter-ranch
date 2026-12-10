@@ -369,14 +369,21 @@ local function renderCritters(snap: Types.ProfileSnapshot)
 	for _, c in critters do
 		local r = row(52)
 		local muts = if #c.mutations > 0 then " ✦ " .. table.concat(c.mutations, ", ") else ""
+		local hasIcon = icon(
+			r,
+			AssetNames.key(c.species),
+			UDim2.fromScale(0.09, 0.95),
+			UDim2.fromScale(0.005, 0.025)
+		)
+		local x = if hasIcon then 0.1 else 0.02
 		local name =
-			label(r, `{c.species}{muts}`, UDim2.new(0.5, 0, 0.5, 0), UDim2.fromScale(0.02, 0.05))
+			label(r, `{c.species}{muts}`, UDim2.new(0.52 - x, 0, 0.5, 0), UDim2.fromScale(x, 0.05))
 		name.TextXAlignment = Enum.TextXAlignment.Left
 		local info = label(
 			r,
 			`{c.rarity} · {fmt(Income.critterRate(c))}/s · {c.genes.color} {c.genes.pattern}`,
-			UDim2.new(0.5, 0, 0.38, 0),
-			UDim2.fromScale(0.02, 0.58)
+			UDim2.new(0.52 - x, 0, 0.38, 0),
+			UDim2.fromScale(x, 0.58)
 		)
 		info.TextXAlignment = Enum.TextXAlignment.Left
 		info.TextColor3 = RARITY_COLORS[c.rarity] or Color3.new(1, 1, 1)

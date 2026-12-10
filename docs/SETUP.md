@@ -135,6 +135,23 @@ The shop shows "Not for sale yet" until real ids are filled in.
 
 ## 9. Adding icons and sounds (no code needed)
 
+### Step by step: the Snowpuff Owl icon
+
+1. Download `snowpuff_owl_icon_v002.png` from Drive (Critters > Transparent
+   Icons). It is the trimmed 512x512 version of v001.
+2. In Studio, open **View > Asset Manager**, click **Import** (the
+   up-arrow button), and pick the file. Wait for it to finish moderation.
+3. In the Asset Manager, open **Images**, right-click the new image and choose
+   **Copy Asset ID**.
+4. In `src/shared/Config/Icons.luau`, replace the Snowpuff Owl comment line
+   with `snowpuff_owl = "rbxassetid://PASTE_THE_NUMBER",` and save. Rojo
+   syncs it.
+5. Press Play, use the DEV **tokens** button, and buy Snowpuff Owl in the
+   season shop. The icon shows in the pop-up and in the Critters list.
+
+### Any other icon or sound
+
+
 - **Icons:** upload a picture named like `snowpuff_owl_icon_v001.png` in
   Studio (**View > Asset Manager > Import**), right-click it, choose
   **Copy Asset ID**, and add a line to `src/shared/Config/Icons.luau`:
