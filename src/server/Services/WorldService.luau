@@ -76,11 +76,11 @@ local function critterModel(c: Types.CritterInstance): Instance
 		return model
 	end
 	if template and template:IsA("MeshPart") then
-		local part = template:Clone()
-		part.Anchored = true
-		part.CanCollide = false
-		part.Size *= MODEL_HEIGHT / math.max(part.Size.Y, 0.01)
-		return part
+		local meshPart = template:Clone()
+		meshPart.Anchored = true
+		meshPart.CanCollide = false
+		meshPart.Size *= MODEL_HEIGHT / math.max(meshPart.Size.Y, 0.01)
+		return meshPart
 	end
 	local size = if c.genes.size == "Large" then 3.2 elseif c.genes.size == "Small" then 2 else 2.6
 	local body = part({
