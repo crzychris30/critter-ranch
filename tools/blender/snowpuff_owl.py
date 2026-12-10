@@ -6,6 +6,7 @@ from mathutils import Vector, Matrix
 OUT = sys.argv[sys.argv.index("--") + 1]
 os.makedirs(OUT, exist_ok=True)
 KEY = "snowpuff_owl"
+VERSION = "v002"  # v002: blue tail feathers from the turnaround sheet
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -25,14 +26,14 @@ PALETTE = {
 NAMES = list(PALETTE)
 CELL = 8
 W = CELL * len(NAMES)
-img = bpy.data.images.new(f"{KEY}_texture_v001", W, CELL, alpha=False)
+img = bpy.data.images.new(f"{KEY}_texture_{VERSION}", W, CELL, alpha=False)
 px = []
 for _y in range(CELL):
     for name in NAMES:
         r, g, b = PALETTE[name]
         px += [r, g, b, 1.0] * CELL
 img.pixels = px
-tex_path = os.path.join(OUT, f"{KEY}_texture_v001.png")
+tex_path = os.path.join(OUT, f"{KEY}_texture_{VERSION}.png")
 img.filepath_raw = tex_path
 img.file_format = "PNG"
 img.save()
@@ -117,6 +118,13 @@ for side, sx in (("L", -1), ("R", 1)):
     for t, dx in enumerate((-0.14, 0.0, 0.14)):
         sphere(f"Toe{side}{t}", (sx * 0.38 + dx, -0.35 - (0.06 if dx == 0 else 0), 0.1), (0.1, 0.16, 0.09), "orange", subdiv=2)
 
+# ---------- tail feathers (from the turnaround's back view) ----------
+for i, (x, tilt, s_) in enumerate([(-0.4, -38, 0.85), (-0.2, -18, 0.95), (0.0, 0, 1.05), (0.2, 18, 0.95), (0.4, 38, 0.85)]):
+    sphere(f"Tail{i}", (x, 0.8, 0.42), (0.17 * s_, 0.09, 0.45 * s_), "blue", rot=(math.radians(-40), math.radians(tilt), 0))
+# soft white feather layers on the back (scallops)
+for i, (x, z) in enumerate([(-0.4, 1.38), (0.0, 1.42), (0.4, 1.38), (-0.22, 1.06), (0.22, 1.06)]):
+    sphere(f"BackFeather{i}", (x, 0.74, z), (0.3, 0.09, 0.22), "snow", subdiv=3)
+
 # ---------- glowing snowflake on the chest ----------
 # Flat bars sitting just in front of the belly, kept flat-shaded.
 chest = Vector((0, -0.9, 1.05))
@@ -169,9 +177,9 @@ owl.location = (0, 0, 0)
 tris = sum(len(p.vertices) - 2 for p in owl.data.polygons)
 dims = tuple(round(d, 2) for d in owl.dimensions)
 
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, f"{KEY}_model_v001.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, f"{KEY}_model_{VERSION}.blend"))
 bpy.ops.export_scene.fbx(
-    filepath=os.path.join(OUT, f"{KEY}_model_v001.fbx"),
+    filepath=os.path.join(OUT, f"{KEY}_model_{VERSION}.fbx"),
     use_selection=True,
     apply_scale_options="FBX_SCALE_ALL",
     axis_forward="-Z",
@@ -209,6 +217,12 @@ scene.cycles.samples = 48
 scene.cycles.device = "CPU"
 scene.render.resolution_x = 900
 scene.render.resolution_y = 900
-scene.render.filepath = os.path.join(OUT, f"{KEY}_preview_v001.png")
+scene.render.filepath = os.path.join(OUT, f"{KEY}_preview_{VERSION}.png")
+bpy.ops.render.render(write_still=True)
+# back view to check the tail
+cam.location = (-3.6, 7.2, 3.2)
+direction = Vector((0, 0, 1.4)) - cam.location
+cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+scene.render.filepath = os.path.join(OUT, f"{KEY}_preview_back_{VERSION}.png")
 bpy.ops.render.render(write_still=True)
 print("RESULT", tris, dims)
